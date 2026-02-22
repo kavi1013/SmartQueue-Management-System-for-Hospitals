@@ -1,0 +1,8 @@
+flask
+flask-cors
+pymysql
+sqlalchemy
+fastapi
+uvicorn
+pydantic
+email-validator`ncryptography

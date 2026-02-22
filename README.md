@@ -1,70 +1,71 @@
-# Getting Started with Create React App
+# Smart Queue Management
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Full-stack hospital queue app with:
+- FastAPI backend
+- MySQL persistence
+- React frontend
+- Real-time queue updates via SSE
+- Role-based auth (patient/admin)
 
-## Available Scripts
+## 1) MySQL Setup
 
-In the project directory, you can run:
+Create database:
 
-### `npm start`
+```sql
+CREATE DATABASE smart_queue;
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Set backend database URL:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```powershell
+$env:DATABASE_URL="mysql+pymysql://root:root@127.0.0.1:3306/smart_queue"
+```
 
-### `npm test`
+Default in code is already `root:root`, so this env var is optional unless you want a different user/password.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## 2) Backend Setup
 
-### `npm run build`
+```powershell
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Backend runs at `http://127.0.0.1:8000`.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 3) Frontend Setup
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```powershell
+cd frontend
+npm install
+npm start
+```
 
-### `npm run eject`
+Frontend runs at `http://localhost:3000`.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Optional frontend API override:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```powershell
+$env:REACT_APP_API_BASE="http://127.0.0.1:8000/api"
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 4) What Is Persisted in MySQL
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+- Users (`users`)
+- Doctors (`doctors`)
+- Queue entries and token states (`queue_entries`)
 
-## Learn More
+Tables are auto-created on backend startup.
+Database `smart_queue` is auto-created by backend if it does not exist.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## 5) Real-Time Behavior
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- Patient `Queue Status` updates live as admin calls next token.
+- Admin dashboard updates queue metrics live without page refresh.
 
-### Code Splitting
+## 6) How To Create Admin Account
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- Open Register page.
+- Choose role `Admin`.
+- Submit name, email, and password.
+- Then login from common Login page by selecting role `Admin`.
